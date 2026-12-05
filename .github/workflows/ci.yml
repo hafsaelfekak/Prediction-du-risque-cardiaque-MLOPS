@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check src tests scripts monitoring
+      - name: Train and apply quality gate
+        run: python -m heart.train
+      - name: SHAP consistency and ranking check
+        run: pytest -v tests/test_shap_consistency.py
+      - name: Other tests (data, model, drift, API)
+        run: pytest -v --ignore=tests/test_shap_consistency.py
+      - name: Drift report
+        run: python -m monitoring.drift_report
+      - name: Build Docker image
+        run: docker build -t heart-risk-api:${{ github.sha }} .
+      - name: Smoke test container
+        run: |
+          docker run -d --name api -p 8000:8000 heart-risk-api:${{ github.sha }}
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          docker logs api
+          exit 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reports
+          path: |
+            reports/
+            models/metadata.json

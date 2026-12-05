@@ -1,0 +1,32 @@
+seed: 42
+data:
+  path: data/raw/processed.cleveland.data
+  test_size: 0.2
+model:
+  n_estimators: [100, 200]
+  max_depth: [2, 3]
+  learning_rate: [0.03, 0.1]
+  subsample: [0.8]
+  colsample_bytree: [0.8]
+  min_child_weight: [3]
+  reg_lambda: [2.0]
+decision:
+  target_recall: 0.90
+quality_gate:
+  min_test_roc_auc: 0.80
+  min_test_recall: 0.75
+shap:
+  top_k: 5
+  min_rank_correlation: 0.80
+  min_topk_overlap: 0.60
+drift:
+  bins: 5
+  batch_size: 100
+  calibration_runs: 500
+  false_alarm_rate: 0.05
+  repeats: 50
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: heart-disease-risk
+  model_name: heart-risk-xgb
+  explainer_name: heart-risk-explainer
