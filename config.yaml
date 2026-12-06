@@ -24,7 +24,7 @@ drift:
   batch_size: 100
   calibration_runs: 500
   false_alarm_rate: 0.05
-  repeats: 50
+  repeats: 500
 mlflow:
   tracking_uri: sqlite:///mlflow.db
   experiment: heart-disease-risk
